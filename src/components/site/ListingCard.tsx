@@ -18,6 +18,7 @@ export type ListingRow = {
   location: string | null;
   images: string[];
   status: string;
+  min_order_qty?: number;
 };
 
 export function ListingCard({ listing }: { listing: ListingRow }) {

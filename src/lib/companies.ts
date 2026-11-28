@@ -13,10 +13,10 @@ export type Company = {
 };
 
 export function useCompanies() {
-  const { user, profile, isAdmin } = useAuth();
+  const { user } = useAuth();
   return useQuery({
     queryKey: ["company-directory", user?.id],
-    enabled: Boolean(user && (profile?.is_verified_seller || isAdmin)),
+    enabled: Boolean(user),
     queryFn: async () => {
       const { data, error } = await supabase.rpc("company_directory");
       if (error) throw error;

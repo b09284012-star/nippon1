@@ -211,6 +211,13 @@
       "when": 1795799209641,
       "tag": "0029_company_analytics_and_conversation_returning",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1795899442855,
+      "tag": "0030_open_company_market_wholesale_moq",
+      "breakpoints": true
     }
   ]
 }

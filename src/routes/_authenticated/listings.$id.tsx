@@ -132,13 +132,14 @@ function ListingDetail() {
     if (!user) { navigate({ to: "/auth" }); return; }
     if (address.trim().length < 10) { toast.error(t("أدخل عنوان شحن صحيح")); return; }
     setBuying(true);
+    if (qty < minQty) { toast.error(t("الحد الأدنى للطلب:") + " " + minQty); return; }
     const { error } = await supabase.rpc("create_escrow_order", {
       _listing_id: id,
       _shipping_address: address.trim(),
       _quantity: qty,
     });
     setBuying(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(error.message.startsWith("MIN_ORDER_QTY") ? t("الحد الأدنى للطلب:") + " " + minQty : error.message); return; }
     setOpen(false);
     toast.success(t("تم حجز المبلغ في الضمان"), { description: t("تابع الطلب من صفحة طلباتي") });
     void refetch();
@@ -167,6 +168,7 @@ function ListingDetail() {
 
   const onOrder = listing.availability === "on_order";
   const maxQty = onOrder ? 0 : (listing.quantity ?? 1);
+  const minQty = company ? Math.max(1, listing.min_order_qty ?? 1) : 1;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
@@ -210,6 +212,7 @@ function ListingDetail() {
               label={t("التوفر")}
               value={onOrder ? t("حسب الطلب") : (t("متوفر: ") + (maxQty) + t(" قطعة"))}
             />
+            {company && <Spec icon={Boxes} label={t("الحد الأدنى للطلب")} value={(minQty) + t(" قطعة")} />}
           </div>
 
           {company && <div className="mt-6 border-y border-border py-5"><CompanyIdentity company={company} /></div>}
@@ -243,13 +246,14 @@ function ListingDetail() {
                 open={editOpen}
                 onOpenChange={setEditOpen}
                 listing={listing}
+                isCompany={Boolean(company)}
                 onSaved={() => void refetch()}
               />
             </div>
           )}
 
           <div className="mt-6 flex flex-wrap gap-3">
-            <Dialog open={open} onOpenChange={setOpen}>
+            <Dialog open={open} onOpenChange={(value) => { if (value) setQty((q) => Math.max(minQty, q)); setOpen(value); }}>
               <DialogTrigger asChild>
                 <Button size="lg" disabled={listing.status !== "active"}>
                   <ShieldCheck className="size-4" /> {t("شراء بحماية المشتري")} </Button>
@@ -267,17 +271,17 @@ function ListingDetail() {
                       type="button"
                       variant="outline"
                       size="icon"
-                      onClick={() => setQty((q) => Math.max(1, q - 1))}
+                      onClick={() => setQty((q) => Math.max(minQty, q - 1))}
                     >
                       <Minus className="size-4" />
                     </Button>
                     <Input
                       type="number"
-                      min={1}
+                      min={minQty}
                       {...(maxQty ? { max: maxQty } : {})}
                       value={qty}
                       onChange={(e) => {
-                        const v = Math.max(1, Number(e.target.value) || 1);
+                        const v = Math.max(minQty, Number(e.target.value) || minQty);
                         setQty(maxQty ? Math.min(v, maxQty) : v);
                       }}
                       className="w-24 text-center"
@@ -405,6 +409,7 @@ type EditableListing = {
   price_usd: number;
   warranty_months: number;
   quantity: number;
+  min_order_qty: number;
   description: string;
   condition: string;
   status: "active" | "sold" | "paused";
@@ -414,11 +419,13 @@ function EditListingDialog({
   open,
   onOpenChange,
   listing,
+  isCompany,
   onSaved,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   listing: EditableListing;
+  isCompany: boolean;
   onSaved: () => void;
 }) {
   const { t } = useLanguage();
@@ -430,6 +437,7 @@ function EditListingDialog({
     const price = Number(fd.get("price_usd"));
     const warranty = Number(fd.get("warranty_months"));
     const quantity = Number(fd.get("quantity"));
+    const minOrder = Math.max(1, Math.floor(Number(fd.get("min_order_qty") ?? listing.min_order_qty) || 1));
     const description = String(fd.get("description") ?? "").trim();
     const condition = String(fd.get("condition") ?? "").trim();
     const status = String(fd.get("status")) as EditableListing["status"];
@@ -440,7 +448,7 @@ function EditListingDialog({
     setBusy(true);
     const { error } = await supabase
       .from("listings")
-      .update({ title, price_usd: price, warranty_months: warranty, quantity, description, condition, status })
+      .update({ title, price_usd: price, warranty_months: warranty, quantity, min_order_qty: minOrder, description, condition, status })
       .eq("id", listing.id);
     setBusy(false);
     if (error) { toast.error(error.message); return; }
@@ -462,6 +470,7 @@ function EditListingDialog({
             <div><Label className="mb-1 block">{t("الضمان (شهر)")}</Label><Input name="warranty_months" type="number" defaultValue={listing.warranty_months} /></div>
             <div><Label className="mb-1 block">{t("الكمية")}</Label><Input name="quantity" type="number" defaultValue={listing.quantity} /></div>
           </div>
+          {isCompany && <div><Label className="mb-1 block">{t("الحد الأدنى لكمية الطلب بالجملة *")}</Label><Input name="min_order_qty" type="number" min={1} defaultValue={listing.min_order_qty} /></div>}
           <div><Label className="mb-1 block">{t("الحالة")}</Label><Input name="condition" defaultValue={t(listing.condition)} /></div>
           <div>
             <Label className="mb-1 block">{t("حالة العرض")}</Label>

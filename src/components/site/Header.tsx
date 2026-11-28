@@ -20,7 +20,7 @@ const links = [
 export function Header() {
   const { language, setLanguage, t: translate } = useLanguage();
   const { user, profile, isAdmin, canModerateForum, canManageDisputes, signOut } = useAuth();
-  const canShopCompanies = Boolean(user && (profile?.is_verified_seller || isAdmin));
+  const canShopCompanies = Boolean(user);
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
 

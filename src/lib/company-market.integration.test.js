@@ -40,7 +40,7 @@ describe.skipIf(!enabled)('exclusive international company marketplace', () => {
     await call('/rest/v1/company_profiles?on_conflict=user_id', adminKey, 'POST', { user_id: users[0].id, company_name: 'Integration company', contact_email: 'business@example.com' });
     await call(`/rest/v1/wallets?user_id=eq.${users[1].id}`, adminKey, 'PATCH', { balance: 5000 });
     for (const user of [users[0], users[1]]) {
-      const offer = await as(user, '/rest/v1/listings', 'POST', { seller_id: user.id, title: 'International test miner', brand: 'Test', model: 'Model', hashrate: '100 TH/s', power_watts: 1000, condition: 'Test', price_usd: 100, warranty_months: 1, description: 'Temporary company permission test', images: [], quantity: 10 });
+      const offer = await as(user, '/rest/v1/listings', 'POST', { seller_id: user.id, title: 'International test miner', brand: 'Test', model: 'Model', hashrate: '100 TH/s', power_watts: 1000, condition: 'Test', price_usd: 100, warranty_months: 1, description: 'Temporary company permission test', images: [], quantity: 10, min_order_qty: 2 });
       if (!offer.ok) throw new Error(`Offer setup failed: ${offer.data?.message ?? offer.status}`); listings.push(offer.data[0].id);
     }
   });
@@ -55,11 +55,10 @@ describe.skipIf(!enabled)('exclusive international company marketplace', () => {
     expect((await call('/rest/v1/rpc/company_market_listings', key, 'POST', {})).ok).toBe(false);
     expect((await call('/rest/v1/rpc/company_directory', key, 'POST', {})).ok).toBe(false);
   });
-  test('unverified accounts cannot read company offers through inventory or direct listing requests', async () => {
-    expect((await rpc(users[2], 'company_market_listings')).data).toEqual([]);
-    expect((await rpc(users[2], 'company_directory')).data).toEqual([]);
-    expect((await as(users[2], `/rest/v1/listings?id=eq.${listings[0]}`)).data).toEqual([]);
-    expect((await rpc(users[2], 'can_shop_companies')).data).toBe(false);
+  test('ordinary signed-in accounts can read company offers', async () => {
+    expect((await rpc(users[2], 'company_market_listings')).data.some(row => row.id === listings[0] && row.min_order_qty === 2)).toBe(true);
+    expect((await as(users[2], `/rest/v1/listings?id=eq.${listings[0]}`)).data.length).toBe(1);
+    expect((await rpc(users[2], 'can_shop_companies')).data).toBe(true);
   });
   test('verified sellers in another country can access international company offers', async () => {
     expect((await rpc(users[1], 'company_market_listings')).data.some(row => row.id === listings[0])).toBe(true);
@@ -75,17 +74,17 @@ describe.skipIf(!enabled)('exclusive international company marketplace', () => {
     expect((await rpc(users[3], 'admin_configure_company', { _user_id: users[0].id, _enabled: true, _fee_percent: 5 })).ok).toBe(false);
     expect((await rpc(users[3], 'admin_configure_company', { _user_id: users[0].id, _enabled: true, _fee_percent: -1 })).ok).toBe(false);
   });
-  test('unverified buyers cannot create company purchases', async () => {
-    expect((await rpc(users[2], 'create_escrow_order', { _listing_id: listings[0], _shipping_address: 'Temporary shipping address', _quantity: 1 })).ok).toBe(false);
+  test('company purchases below the company minimum order are rejected', async () => {
+    expect((await rpc(users[1], 'create_escrow_order', { _listing_id: listings[0], _shipping_address: 'Temporary shipping address', _quantity: 1 })).ok).toBe(false);
   });
   test('international purchases use the manager-selected fee without rewriting previous orders', async () => {
     const first = await rpc(users[1], 'create_escrow_order', { _listing_id: listings[0], _shipping_address: 'Temporary shipping address', _quantity: 2 });
     expect(first.ok).toBe(true); if (!first.ok) return; orders.push(first.data);
     expect((await as(users[1], `/rest/v1/orders?id=eq.${first.data}`)).data[0].fee).toBe(4);
     expect((await rpc(users[3], 'admin_configure_company', { _user_id: users[0].id, _enabled: true, _fee_percent: 1 })).ok).toBe(true);
-    const second = await rpc(users[1], 'create_escrow_order', { _listing_id: listings[0], _shipping_address: 'Temporary shipping address', _quantity: 1 });
+    const second = await rpc(users[1], 'create_escrow_order', { _listing_id: listings[0], _shipping_address: 'Temporary shipping address', _quantity: 2 });
     expect(second.ok).toBe(true); if (second.ok) orders.push(second.data);
-    expect((await as(users[1], `/rest/v1/orders?id=eq.${second.data}`)).data[0].fee).toBe(1);
+    expect((await as(users[1], `/rest/v1/orders?id=eq.${second.data}`)).data[0].fee).toBe(2);
     expect((await as(users[1], `/rest/v1/orders?id=eq.${first.data}`)).data[0].fee).toBe(4);
   });
   test('company sales analytics are private to the company owner', async () => {
@@ -107,18 +106,19 @@ describe.skipIf(!enabled)('exclusive international company marketplace', () => {
     const result = await as(users[0], '/rest/v1/conversations', 'POST', { listing_id: listings[1], seller_id: users[1].id, buyer_id: users[0].id, company_trade: true });
     expect(result.ok).toBe(false);
   });
-  test('company logo can be saved and read by a verified international buyer, not an ordinary account', async () => {
+  test('company logo can be saved and read by signed-in buyers, not guests', async () => {
     logoPath = `${users[0].id}/${crypto.randomUUID()}`;
     const bytes = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg=='), char => char.charCodeAt(0));
     const upload = await fetch(`${url}/storage/v1/object/company-logos/${logoPath}`, { method: 'POST', headers: { apikey: key, Authorization: `Bearer ${users[0].token}`, 'Content-Type': 'image/png' }, body: bytes });
     expect(upload.ok).toBe(true);
     expect((await as(users[0], `/rest/v1/company_profiles?user_id=eq.${users[0].id}`, 'PATCH', { logo_path: logoPath })).ok).toBe(true);
     expect((await as(users[1], `/storage/v1/object/sign/company-logos/${logoPath}`, 'POST', { expiresIn: 60 })).ok).toBe(true);
-    expect((await as(users[2], `/storage/v1/object/sign/company-logos/${logoPath}`, 'POST', { expiresIn: 60 })).ok).toBe(false);
+    expect((await as(users[2], `/storage/v1/object/sign/company-logos/${logoPath}`, 'POST', { expiresIn: 60 })).ok).toBe(true);
+    expect((await call(`/storage/v1/object/sign/company-logos/${logoPath}`, key, 'POST', { expiresIn: 60 })).ok).toBe(false);
   });
-  test('revoked buyer verification blocks new purchases while keeping previous order history', async () => {
-    await call(`/rest/v1/profiles?id=eq.${users[1].id}`, adminKey, 'PATCH', { is_verified_seller: false });
-    expect((await rpc(users[1], 'create_escrow_order', { _listing_id: listings[0], _shipping_address: 'Temporary address', _quantity: 1 })).ok).toBe(false);
-    expect((await as(users[1], `/rest/v1/orders?id=eq.${orders[0]}`)).data.length).toBe(1);
+  test('ordinary accounts can buy company offers at the minimum quantity', async () => {
+    await call(`/rest/v1/wallets?user_id=eq.${users[2].id}`, adminKey, 'PATCH', { balance: 1000 });
+    const order = await rpc(users[2], 'create_escrow_order', { _listing_id: listings[0], _shipping_address: 'Temporary address', _quantity: 2 });
+    expect(order.ok).toBe(true); if (order.ok) orders.push(order.data);
   });
 });

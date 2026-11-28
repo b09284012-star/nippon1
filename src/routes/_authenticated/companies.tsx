@@ -13,8 +13,8 @@ const options = (userId: string) => queryOptions({ queryKey: ['company-listings'
 export const Route = createFileRoute('/_authenticated/companies')({
   staticData: { sitemap: false },
   head: () => ({ meta: [
-    { title: t('الشراء من الشركات | Nippon') }, { name: 'description', content: t('عروض شركات أجهزة التعدين للبائعين المعتمدين حول العالم.') },
-    { property: 'og:title', content: t('الشراء من الشركات | Nippon') }, { property: 'og:description', content: t('عروض شركات أجهزة التعدين للبائعين المعتمدين حول العالم.') },
+    { title: t('الشراء من الشركات | Nippon') }, { name: 'description', content: t('عروض جملة من شركات أجهزة التعدين حول العالم.') },
+    { property: 'og:title', content: t('الشراء من الشركات | Nippon') }, { property: 'og:description', content: t('عروض جملة من شركات أجهزة التعدين حول العالم.') },
     { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }, { name: 'robots', content: 'noindex' },
   ] }),
   loader: async ({ context }) => {

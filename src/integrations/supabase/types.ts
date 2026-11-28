@@ -409,6 +409,7 @@ export type Database = {
           id: string
           images: string[]
           location: string | null
+          min_order_qty: number
           model: string
           power_watts: number
           price_usd: number
@@ -430,6 +431,7 @@ export type Database = {
           id?: string
           images?: string[]
           location?: string | null
+          min_order_qty?: number
           model: string
           power_watts: number
           price_usd: number
@@ -451,6 +453,7 @@ export type Database = {
           id?: string
           images?: string[]
           location?: string | null
+          min_order_qty?: number
           model?: string
           power_watts?: number
           price_usd?: number
@@ -1109,6 +1112,7 @@ export type Database = {
           id: string
           images: string[]
           location: string
+          min_order_qty: number
           model: string
           power_watts: number
           price_usd: number
@@ -1225,6 +1229,7 @@ export type Database = {
           id: string
           images: string[]
           location: string | null
+          min_order_qty: number
           model: string
           power_watts: number
           price_usd: number

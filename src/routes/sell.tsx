@@ -41,6 +41,7 @@ const schema = z.object({
   warranty_months: z.coerce.number().int().min(0, "الضمان إلزامي"),
   availability: z.enum(["in_stock", "on_order"]).default("in_stock"),
   quantity: z.coerce.number().int().min(1, "أدخل الكمية"),
+  min_order_qty: z.coerce.number().int().min(1, "الحد الأدنى للطلب يجب أن يكون 1 أو أكثر").default(1),
   hours_used: z.coerce.number().int().min(0).optional(),
   location: z.string().optional(),
   description: z.string().min(20, "أضف وصفًا لا يقل عن 20 حرفًا"),
@@ -88,6 +89,10 @@ function SellPage() {
         paths.push(path);
       }
       const { algorithm, hours_used, location: _ignored, ...rest } = parsed.data;
+      if (rest.availability === "in_stock" && rest.min_order_qty > rest.quantity) {
+        toast.error(t("الحد الأدنى للطلب أكبر من الكمية المتوفرة"));
+        return;
+      }
       const { data, error } = await supabase
         .from("listings")
         .insert({
@@ -154,6 +159,9 @@ function SellPage() {
           min={1}
           defaultValue={1}
         />
+        {profile?.is_company && (
+          <Field name="min_order_qty" label={t("الحد الأدنى لكمية الطلب بالجملة *")} type="number" min={1} defaultValue={1} />
+        )}
         <Field name="hours_used" label={t("ساعات التشغيل (اختياري)")} type="number" />
         <div>
           <Label className="mb-2 block">{t("الدولة")}</Label>
