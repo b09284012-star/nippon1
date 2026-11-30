@@ -218,6 +218,13 @@
       "when": 1795899442855,
       "tag": "0030_open_company_market_wholesale_moq",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796000659160,
+      "tag": "0031_referral_program",
+      "breakpoints": true
     }
   ]
 }

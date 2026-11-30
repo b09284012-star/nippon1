@@ -52,6 +52,7 @@ const TX_LABEL: Record<string, string> = {
   escrow_release: "تحرير من الضمان",
   escrow_refund: "استرجاع من الضمان",
   fee: "رسوم",
+  referral_earning: "أرباح إحالة",
 };
 
 function WalletPage() {

@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/lib/auth";
 import { deleteMyAccount } from "@/lib/account.functions";
 import { CountryChangeRequest } from "@/components/site/CountryChange";
+import { ReferralCard } from "@/components/site/ReferralCard";
 
 export const Route = createFileRoute("/profile")({
   staticData: { sitemap: false },
@@ -110,6 +111,7 @@ function ProfilePage() {
           {profile?.is_verified_seller && <Badge variant="secondary" className="mt-1">{t("بائع معتمد")}</Badge>}
         </div>
       </div>
+      <ReferralCard userId={user.id} />
 
       {profile?.is_company && <Button asChild variant="outline"><Link to="/company-account">{t("حساب الشركة")}</Link></Button>}
 

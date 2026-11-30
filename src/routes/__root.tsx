@@ -17,6 +17,7 @@ import { AuthProvider } from "@/lib/auth";
 import { Header } from "@/components/site/Header";
 import { SupportWhatsAppButton } from "@/components/site/SupportWhatsApp";
 import { PresenceTracker } from "@/components/site/PresenceTracker";
+import { ReferralCapture } from "@/components/site/ReferralCapture";
 import { Footer } from "@/components/site/Footer";
 import { Toaster } from "@/components/ui/sonner";
 import { LanguageInitializer } from "@/lib/i18n";
@@ -141,6 +142,7 @@ function RootComponent() {
           <Footer />
         </div>
         <PresenceTracker />
+        <ReferralCapture />
         <PerformanceReporter />
         <SupportWhatsAppButton />
         <Toaster position="top-center" richColors />

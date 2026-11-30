@@ -2,6 +2,7 @@ import { t, useLanguage, numberLocale } from "@/lib/i18n";
 import { emailLanguage } from "@/lib/email-language";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { storedReferralCode, normalizeReferralCode, clearStoredReferral } from "@/lib/referral";
 import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -51,6 +52,8 @@ function AuthPage() {
   const [country, setCountry] = useState("");
   const [city, setCity] = useState("");
   const [addr, setAddr] = useState("");
+  const [refCode, setRefCode] = useState("");
+  useEffect(() => { setRefCode(storedReferralCode()); }, []);
   const [forgot, setForgot] = useState(false);
 
   useEffect(() => {
@@ -87,11 +90,12 @@ function AuthPage() {
       password,
       options: {
         emailRedirectTo: `${window.location.origin}/auth?lang=${emailLanguage(country)}${redirect ? `&redirect=${encodeURIComponent(redirect)}` : ""}`,
-        data: { display_name: name, full_name: fullName.trim(), phone: phone.trim(), country: country.trim(), city: city.trim(), address: addr.trim() },
+        data: { display_name: name, full_name: fullName.trim(), phone: phone.trim(), country: country.trim(), city: city.trim(), address: addr.trim(), referral_code: normalizeReferralCode(refCode) || undefined },
       },
     });
     setLoading(false);
     if (error) { toast.error(t("تعذر التسجيل"), { description: error.message }); return; }
+    clearStoredReferral();
     toast.success(t("تم إنشاء الحساب"), { description: t("تفقد بريدك لتأكيد الحساب إن طُلب منك") });
   };
 
@@ -147,6 +151,7 @@ function AuthPage() {
               <Field label={t("المدينة")} value={city} onChange={setCity} />
             </div>
             <Field label={t("العنوان بالتفصيل")} value={addr} onChange={setAddr} />
+            <Field label={t("كود الإحالة (اختياري)")} value={refCode} onChange={(v) => setRefCode(v.toUpperCase())} />
             <p className="text-xs text-muted-foreground">{t("بياناتك الحقيقية تظهر للإدارة فقط، والآخرون يرون الاسم الظاهر فقط.")}</p>
             <Field label={t("البريد الإلكتروني")} value={email} onChange={setEmail} type="email" />
             <Field

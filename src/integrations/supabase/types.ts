@@ -676,6 +676,102 @@ export type Database = {
         }
         Relationships: []
       }
+      referral_codes: {
+        Row: {
+          active: boolean
+          code: string
+          created_at: string
+          duration_days: number | null
+          is_custom: boolean
+          owner_id: string
+          percent: number
+        }
+        Insert: {
+          active?: boolean
+          code: string
+          created_at?: string
+          duration_days?: number | null
+          is_custom?: boolean
+          owner_id: string
+          percent?: number
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          created_at?: string
+          duration_days?: number | null
+          is_custom?: boolean
+          owner_id?: string
+          percent?: number
+        }
+        Relationships: []
+      }
+      referral_earnings: {
+        Row: {
+          amount: number
+          code: string
+          created_at: string
+          order_amount: number
+          order_id: string
+          percent: number
+          referred_id: string
+          referrer_id: string
+          settled_at: string | null
+          status: string
+        }
+        Insert: {
+          amount: number
+          code: string
+          created_at?: string
+          order_amount: number
+          order_id: string
+          percent: number
+          referred_id: string
+          referrer_id: string
+          settled_at?: string | null
+          status?: string
+        }
+        Update: {
+          amount?: number
+          code?: string
+          created_at?: string
+          order_amount?: number
+          order_id?: string
+          percent?: number
+          referred_id?: string
+          referrer_id?: string
+          settled_at?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
+      referrals: {
+        Row: {
+          code: string
+          created_at: string
+          expires_at: string | null
+          percent: number
+          referred_id: string
+          referrer_id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          expires_at?: string | null
+          percent: number
+          referred_id: string
+          referrer_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          expires_at?: string | null
+          percent?: number
+          referred_id?: string
+          referrer_id?: string
+        }
+        Relationships: []
+      }
       reviews: {
         Row: {
           comment: string | null
@@ -911,9 +1007,19 @@ export type Database = {
     }
     Functions: {
       _account_country: { Args: { _user_id: string }; Returns: string }
+      _ensure_personal_code: { Args: { _uid: string }; Returns: string }
       account_country: { Args: { _user_id: string }; Returns: string }
       admin_configure_company: {
         Args: { _enabled: boolean; _fee_percent: number; _user_id: string }
+        Returns: undefined
+      }
+      admin_create_referral_code: {
+        Args: {
+          _code: string
+          _duration_days: number
+          _owner_email: string
+          _percent: number
+        }
         Returns: undefined
       }
       admin_credit_user: {
@@ -1008,12 +1114,33 @@ export type Database = {
           total_users: number
         }[]
       }
+      admin_referral_report: {
+        Args: never
+        Returns: {
+          active: boolean
+          code: string
+          duration_days: number
+          is_custom: boolean
+          owner_email: string
+          owner_id: string
+          owner_name: string
+          paid_amount: number
+          pending_amount: number
+          percent: number
+          referred_count: number
+          sales_volume: number
+        }[]
+      }
       admin_send_notification: {
         Args: { _body: string; _link: string; _title: string; _user_id: string }
         Returns: number
       }
       admin_set_company: {
         Args: { _company: boolean; _user_id: string }
+        Returns: undefined
+      }
+      admin_set_referral_code_active: {
+        Args: { _active: boolean; _code: string }
         Returns: undefined
       }
       admin_set_user_role: {
@@ -1167,6 +1294,17 @@ export type Database = {
       mark_order_shipped: {
         Args: { _carrier: string; _order_id: string; _tracking: string }
         Returns: undefined
+      }
+      my_referral_summary: {
+        Args: never
+        Returns: {
+          code: string
+          duration_days: number
+          paid_amount: number
+          pending_amount: number
+          percent: number
+          referred_count: number
+        }[]
       }
       open_dispute: {
         Args: { _order_id: string; _reason: string }
@@ -1332,6 +1470,7 @@ export type Database = {
         | "escrow_release"
         | "escrow_refund"
         | "fee"
+        | "referral_earning"
       withdrawal_status: "pending" | "completed" | "rejected"
     }
     CompositeTypes: {
@@ -1479,6 +1618,7 @@ export const Constants = {
         "escrow_release",
         "escrow_refund",
         "fee",
+        "referral_earning",
       ],
       withdrawal_status: ["pending", "completed", "rejected"],
     },
