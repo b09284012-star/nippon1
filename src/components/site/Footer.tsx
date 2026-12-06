@@ -74,7 +74,7 @@ export function Footer() {
           <h4 className="text-sm font-bold">{t("الأمان")}</h4>
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
             <li>
-              <Link to="/market">{t("السوق")}</Link>
+              <Link to="/market">{t("السوق المحلي")}</Link>
             </li>
             <li>
               <Link to="/orders">{t("حماية المشتري")}</Link>

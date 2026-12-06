@@ -9,7 +9,7 @@ import { NotificationsBell } from "@/components/site/NotificationsBell";
 import { useLanguage } from "@/lib/i18n";
 
 const links = [
-  { to: "/market", label: "السوق" },
+  { to: "/market", label: "السوق المحلي" },
   { to: "/sell", label: "أضف عرض" },
   { to: "/chat", label: "الدردشة" },
   { to: "/forum", label: "المنتدى" },

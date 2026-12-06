@@ -6,12 +6,12 @@ export const Route = createFileRoute("/market")({
   staticData: { sitemap: true },
   head: () => ({
     meta: [
-      { title: t("السوق | أجهزة تعدين مستعملة على Nippon") },
+      { title: t("السوق المحلي | أجهزة تعدين مستعملة على Nippon") },
       {
         name: "description",
         content: t("تصفح أجهزة التعدين المستعملة حسب النوع والهاش ريت والسعر والضمان على منصة نيبون."),
       },
-      { property: "og:title", content: t("السوق | أجهزة تعدين مستعملة على Nippon") },
+      { property: "og:title", content: t("السوق المحلي | أجهزة تعدين مستعملة على Nippon") },
       { property: "og:description", content: t("فلترة الأجهزة حسب السعر والضمان والحالة والماركة.") },
       { name: "keywords", content: "used ASIC miners for sale, used Antminer S19, Whatsminer M30 for sale, buy bitcoin miner, أجهزة تعدين للبيع, سوق أجهزة التعدين" },
       { property: "og:type", content: "website" },

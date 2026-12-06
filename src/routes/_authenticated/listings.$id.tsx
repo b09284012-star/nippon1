@@ -147,7 +147,7 @@ function ListingDetail() {
   };
 
   if (listingPending) return <div className="mx-auto max-w-7xl px-4 py-20">{t("جاري التحميل…")}</div>;
-  if (!listing) return <div className="mx-auto max-w-7xl px-4 py-20"><h1 className="text-xl font-bold">{t("العرض غير متاح")}</h1><Button className="mt-4" onClick={() => navigate({ to: "/market" })}>{t("السوق")}</Button></div>;
+  if (!listing) return <div className="mx-auto max-w-7xl px-4 py-20"><h1 className="text-xl font-bold">{t("العرض غير متاح")}</h1><Button className="mt-4" onClick={() => navigate({ to: "/market" })}>{t("السوق المحلي")}</Button></div>;
   const company = companies.data?.find(item => item.user_id === listing.seller_id);
 
   const isOwner = user?.id === listing.seller_id || isAdmin;
@@ -158,7 +158,7 @@ function ListingDetail() {
     if (error) {
       const { error: e2 } = await supabase.from("listings").update({ status: "paused" }).eq("id", listing.id);
       if (e2) { toast.error(e2.message); return; }
-      toast.success(t("المنشور مرتبط بطلبات سابقة، تم إخفاؤه من السوق"));
+      toast.success(t("المنشور مرتبط بطلبات سابقة، تم إخفاؤه من السوق المحلي"));
     } else toast.success(t("تم حذف المنشور"));
     await queryClient.invalidateQueries({ queryKey: ["listings"] });
     await queryClient.invalidateQueries({ queryKey: ["latest-listings"] });

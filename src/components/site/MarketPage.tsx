@@ -64,7 +64,7 @@ export function Market() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
       <h1 className="font-display text-4xl font-black">
-        {t("السوق")}{country ? ` — ${t(country)}` : ""}
+        {t("السوق المحلي")}{country ? ` — ${t(country)}` : ""}
       </h1>
       {!isAccount && (
         <div className="mt-4 max-w-xs">
