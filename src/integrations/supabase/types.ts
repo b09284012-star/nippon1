@@ -27,6 +27,7 @@ export type Database = {
           target_id: string
           target_name: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           admin_email?: string | null
@@ -63,6 +64,7 @@ export type Database = {
           user_id: string
           website: string
         }
+        ComputedFields: never
         Insert: {
           company_name?: string
           contact_email?: string
@@ -96,6 +98,7 @@ export type Database = {
           fee_percent: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           fee_percent: number
           user_id: string
@@ -124,6 +127,7 @@ export type Database = {
           listing_id: string
           seller_id: string
         }
+        ComputedFields: never
         Insert: {
           buyer_id: string
           company_trade?: boolean
@@ -164,6 +168,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           created_at?: string
@@ -206,6 +211,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           analytics_reported?: boolean
@@ -255,6 +261,7 @@ export type Database = {
           txid: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           amount: number
@@ -291,6 +298,7 @@ export type Database = {
           resolution: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -328,6 +336,7 @@ export type Database = {
           created_at: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           body: string
@@ -368,6 +377,7 @@ export type Database = {
           status: Database["public"]["Enums"]["kyc_status"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           country?: string | null
@@ -419,6 +429,7 @@ export type Database = {
           title: string
           warranty_months: number
         }
+        ComputedFields: never
         Insert: {
           algorithm?: string | null
           availability?: string
@@ -476,6 +487,7 @@ export type Database = {
           id: string
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           attachment_name?: string | null
           attachment_path?: string | null
@@ -517,6 +529,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           created_at?: string
@@ -555,6 +568,7 @@ export type Database = {
           tracking_number: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           buyer_id: string
@@ -608,6 +622,7 @@ export type Database = {
           requests: number
           session_key: string
         }
+        ComputedFields: never
         Insert: {
           cache_hits: number
           cache_misses: number
@@ -648,6 +663,7 @@ export type Database = {
           rating: number
           sales_count: number
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           bio?: string | null
@@ -686,6 +702,7 @@ export type Database = {
           owner_id: string
           percent: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           code: string
@@ -719,6 +736,7 @@ export type Database = {
           settled_at: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           code: string
@@ -754,6 +772,7 @@ export type Database = {
           referred_id: string
           referrer_id: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -782,6 +801,7 @@ export type Database = {
           reviewer_id: string
           seller_id: string
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string
@@ -818,6 +838,7 @@ export type Database = {
           responsibility: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           assigned_by: string
           country?: string | null
@@ -844,6 +865,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           address?: string
           city?: string | null
@@ -878,6 +900,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -900,6 +923,7 @@ export type Database = {
           type: Database["public"]["Enums"]["tx_type"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -932,6 +956,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           balance?: number
           currency?: string
@@ -971,6 +996,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           address: string
           amount: number
@@ -1009,6 +1035,10 @@ export type Database = {
       _account_country: { Args: { _user_id: string }; Returns: string }
       _ensure_personal_code: { Args: { _uid: string }; Returns: string }
       account_country: { Args: { _user_id: string }; Returns: string }
+      admin_adjust_balance: {
+        Args: { _amount: number; _reason: string; _user_id: string }
+        Returns: number
+      }
       admin_configure_company: {
         Args: { _enabled: boolean; _fee_percent: number; _user_id: string }
         Returns: undefined
@@ -1031,7 +1061,7 @@ export type Database = {
         Returns: string
       }
       admin_finance_summary: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           earned_fees: number
           expected_fees: number
@@ -1042,7 +1072,7 @@ export type Database = {
         }[]
       }
       admin_list_deposits: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           admin_note: string
           amount: number
@@ -1058,7 +1088,7 @@ export type Database = {
         }[]
       }
       admin_list_orders: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           amount: number
           buyer_email: string
@@ -1076,7 +1106,7 @@ export type Database = {
         }[]
       }
       admin_list_users: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           balance: number
           created_at: string
@@ -1089,7 +1119,7 @@ export type Database = {
         }[]
       }
       admin_list_withdrawals: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           address: string
           amount: number
@@ -1104,9 +1134,12 @@ export type Database = {
           user_id: string
         }[]
       }
-      admin_performance_summary: { Args: never; Returns: Json }
+      admin_performance_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       admin_platform_stats: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           new_users_7d: number
           total_listings: number
@@ -1115,7 +1148,7 @@ export type Database = {
         }[]
       }
       admin_referral_report: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           active: boolean
           code: string
@@ -1152,7 +1185,7 @@ export type Database = {
         Returns: undefined
       }
       admin_users_full: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           address: string
           balance: number
@@ -1184,7 +1217,7 @@ export type Database = {
         Returns: undefined
       }
       can_access_conversation: { Args: { _id: string }; Returns: boolean }
-      can_shop_companies: { Args: never; Returns: boolean }
+      can_shop_companies: { Args: Record<PropertyKey, never>; Returns: boolean }
       can_supervise_dispute: {
         Args: { _order_id: string; _user_id: string }
         Returns: boolean
@@ -1192,7 +1225,7 @@ export type Database = {
       can_view_company_listing: { Args: { _id: string }; Returns: boolean }
       cancel_deposit: { Args: { _id: string }; Returns: undefined }
       claim_deposit_analytics: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           address: string | null
           analytics_reported: boolean
@@ -1217,9 +1250,12 @@ export type Database = {
           isSetofReturn: true
         }
       }
-      community_account_active: { Args: never; Returns: boolean }
+      community_account_active: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       company_directory: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           company_name: string
           contact_email: string
@@ -1231,7 +1267,7 @@ export type Database = {
         }[]
       }
       company_market_listings: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           brand: string
           condition: string
@@ -1250,7 +1286,7 @@ export type Database = {
         }[]
       }
       company_sales_orders: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           amount: number
           created_at: string
@@ -1296,7 +1332,7 @@ export type Database = {
         Returns: undefined
       }
       my_referral_summary: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           code: string
           duration_days: number
@@ -1433,7 +1469,7 @@ export type Database = {
         Returns: undefined
       }
       staff_disputes: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           id: string
@@ -1449,7 +1485,10 @@ export type Database = {
         Args: { _amount: number; _receipt_path?: string }
         Returns: string
       }
-      verified_company_ids: { Args: never; Returns: string[] }
+      verified_company_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"

@@ -7,9 +7,9 @@ import { Button } from "@/components/ui/button";
 import { t, useLanguage } from "@/lib/i18n";
 import { formatDate } from "@/lib/media";
 
-const ACTIONS = ["all", "ban", "suspend", "unban", "delete"] as const;
-const LABEL: Record<string, string> = { all: "الكل", ban: "حظر دائم", suspend: "تعليق", unban: "رفع الحظر", delete: "حذف الحساب" };
-const VARIANT: Record<string, "destructive" | "secondary" | "default" | "outline"> = { ban: "destructive", delete: "destructive", suspend: "secondary", unban: "outline" };
+const ACTIONS = ["all", "ban", "suspend", "unban", "delete", "balance_debit", "balance_credit"] as const;
+const LABEL: Record<string, string> = { all: "الكل", ban: "حظر دائم", suspend: "تعليق", unban: "رفع الحظر", delete: "حذف الحساب", balance_debit: "خصم رصيد", balance_credit: "إضافة رصيد" };
+const VARIANT: Record<string, "destructive" | "secondary" | "default" | "outline"> = { ban: "destructive", delete: "destructive", suspend: "secondary", unban: "outline", balance_debit: "destructive", balance_credit: "outline" };
 
 export function AuditLog() {
   useLanguage();
@@ -37,6 +37,7 @@ export function AuditLog() {
         <span>{t("المدير المنفّذ")}: <span className="text-foreground">{l.admin_name ?? "—"}</span> <span dir="ltr">({l.admin_email ?? "—"})</span></span>
         <span>{t("الحساب المستهدف")}: <span className="text-foreground">{l.target_name ?? "—"}</span> <span dir="ltr">({l.target_email ?? "—"})</span></span>
       </div>
+      {l.action.startsWith("balance_") && l.details && <p className="mt-2 text-xs text-muted-foreground" dir="ltr">{l.details}</p>}
     </div>)}
   </div>;
 }

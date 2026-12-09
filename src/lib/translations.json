@@ -965,5 +965,15 @@
   "لا توجد إحالات بعد": "No referrals yet",
   "مسوّق": "Marketer",
   "يوم": "days",
-  "بلا انتهاء": "No expiry"
+  "بلا انتهاء": "No expiry",
+  "سبب العملية مطلوب": "A reason is required",
+  "تأكيد خصم ": "Confirm deducting ",
+  "تأكيد إضافة ": "Confirm adding ",
+  "تسوية رصيد مستخدم (إضافة / خصم)": "User balance adjustment (credit / debit)",
+  "الخصم من الرصيد المتاح فقط ولا يمس المبالغ المحجوزة في الضمان. السبب إلزامي ويُسجل في سجل التدقيق ويصل إشعار للمستخدم.": "Debits come from the available balance only and never touch escrow. A reason is required, logged in the audit log, and the user is notified.",
+  "خصم رصيد": "Deduct balance",
+  "إضافة رصيد": "Add balance",
+  "سبب العملية (إلزامي)": "Reason (required)",
+  "تم خصم ": "Deducted ",
+  "تمت إضافة ": "Added "
 }

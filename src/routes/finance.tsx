@@ -97,6 +97,7 @@ function ManualCredit() {
   const { t } = useLanguage();
   const [q, setQ] = useState("");
   const [target, setTarget] = useState<{ id: string; label: string } | null>(null);
+  const [mode, setMode] = useState<"credit" | "debit">("debit");
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -112,22 +113,30 @@ function ManualCredit() {
   const matches = s.length < 2 ? [] : (users.data ?? []).filter((u) =>
     [u.email, u.display_name, u.full_name, u.deposit_tag, u.phone].some((v) => (v ?? "").toLowerCase().includes(s)),
   ).slice(0, 6);
+  const current = target ? (users.data ?? []).find((u) => u.id === target.id) : undefined;
 
   const submit = async () => {
     const n = Number(amount);
-    if (!target || !Number.isFinite(n) || n === 0) { toast.error(t("اختر مستخدمًا وأدخل مبلغًا صحيحًا")); return; }
+    if (!target || !Number.isFinite(n) || n <= 0) { toast.error(t("اختر مستخدمًا وأدخل مبلغًا صحيحًا")); return; }
+    if (note.trim().length < 3) { toast.error(t("سبب العملية مطلوب")); return; }
+    if (mode === "debit" && current && n > Number(current.balance ?? 0)) { toast.error(t("الرصيد لا يكفي للخصم")); return; }
+    const msg = (mode === "debit" ? t("تأكيد خصم ") : t("تأكيد إضافة ")) + formatUsd(n) + " — " + target.label + "؟";
+    if (!window.confirm(msg)) return;
     setBusy(true);
-    const { error } = await supabase.rpc("admin_credit_user", { _user_id: target.id, _amount: n, _note: note.trim() || "إضافة يدوية" });
+    const { error } = await supabase.rpc("admin_adjust_balance", { _user_id: target.id, _amount: mode === "debit" ? -n : n, _reason: note.trim() });
     setBusy(false);
-    if (error) { toast.error(error.message === "NEGATIVE_BALANCE" ? t("الرصيد لا يكفي للخصم") : error.message); return; }
-    toast.success(n > 0 ? (t("تمت إضافة ") + (formatUsd(n))) : (t("تم خصم ") + (formatUsd(-n))));
+    if (error) {
+      toast.error(error.message === "NEGATIVE_BALANCE" ? t("الرصيد لا يكفي للخصم") : error.message === "REASON_REQUIRED" ? t("سبب العملية مطلوب") : error.message);
+      return;
+    }
+    toast.success(mode === "credit" ? (t("تمت إضافة ") + formatUsd(n)) : (t("تم خصم ") + formatUsd(n)));
     setAmount(""); setNote(""); void users.refetch();
   };
 
   return (
     <div className="glass mt-8 rounded-2xl p-6">
-      <h2 className="font-display text-xl font-bold">{t("إضافة رصيد يدويًا")}</h2>
-      <p className="mt-1 text-sm text-muted-foreground">{t("ابحث بالاسم أو البريد أو معرّف المحفظة. استخدم مبلغًا سالبًا للخصم.")}</p>
+      <h2 className="font-display text-xl font-bold">{t("تسوية رصيد مستخدم (إضافة / خصم)")}</h2>
+      <p className="mt-1 text-sm text-muted-foreground">{t("الخصم من الرصيد المتاح فقط ولا يمس المبالغ المحجوزة في الضمان. السبب إلزامي ويُسجل في سجل التدقيق ويصل إشعار للمستخدم.")}</p>
       <Input className="mt-4" placeholder={t("بحث عن مستخدم...")} value={q} onChange={(e) => setQ(e.target.value)} />
       {matches.length > 0 && (
         <div className="mt-2 grid gap-1">
@@ -139,11 +148,20 @@ function ManualCredit() {
           ))}
         </div>
       )}
-      {target && <p className="mt-3 text-sm">{t("المستخدم:")} <span className="font-semibold text-primary">{target.label}</span></p>}
+      {target && (
+        <div className="mt-3 text-sm">
+          <p>{t("المستخدم:")} <span className="font-semibold text-primary">{target.label}</span></p>
+          {current && <p className="mt-1 text-muted-foreground">{t("الرصيد المتاح")}: <span className="font-semibold text-foreground">{formatUsd(Number(current.balance ?? 0))}</span> • {t("محجوز")}: {formatUsd(Number(current.held ?? 0))}</p>}
+        </div>
+      )}
+      <div className="mt-3 flex gap-2">
+        <Button type="button" variant={mode === "debit" ? "destructive" : "outline"} onClick={() => setMode("debit")}>{t("خصم رصيد")}</Button>
+        <Button type="button" variant={mode === "credit" ? "default" : "outline"} onClick={() => setMode("credit")}>{t("إضافة رصيد")}</Button>
+      </div>
       <div className="mt-3 grid gap-3 sm:grid-cols-[160px_1fr_auto]">
-        <Input type="number" placeholder={t("المبلغ $")} value={amount} onChange={(e) => setAmount(e.target.value)} />
-        <Input placeholder={t("ملاحظة (اختياري)")} value={note} maxLength={120} onChange={(e) => setNote(e.target.value)} />
-        <Button disabled={busy || !target} onClick={() => void submit()}>{t("تنفيذ")}</Button>
+        <Input type="number" min="0" step="0.01" placeholder={t("المبلغ $")} value={amount} onChange={(e) => setAmount(e.target.value)} />
+        <Input placeholder={t("سبب العملية (إلزامي)")} value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} />
+        <Button variant={mode === "debit" ? "destructive" : "default"} disabled={busy || !target} onClick={() => void submit()}>{t("تنفيذ")}</Button>
       </div>
     </div>
   );
